@@ -206,7 +206,7 @@ export function PostCard({ post }: PostCardProps) {
         )}
 
         {hasMedia && (
-          <div className={`grid gap-2 overflow-hidden rounded-xl ${
+          <div className={`grid gap-2 overflow-hidden rounded-xl max-h-96 ${
             mediaUrls.length === 1 ? 'grid-cols-1' :
             mediaUrls.length === 2 ? 'grid-cols-2' :
             mediaUrls.length === 3 ? 'grid-cols-2' :
@@ -215,7 +215,7 @@ export function PostCard({ post }: PostCardProps) {
             {mediaUrls.slice(0, 4).map((url, index) => (
               <div 
                 key={url} 
-                className={`relative overflow-hidden rounded-lg ${
+                className={`relative overflow-hidden rounded-lg w-full ${
                   mediaUrls.length === 3 && index === 0 ? 'col-span-2' : ''
                 } ${
                   mediaUrls.length === 1 ? 'aspect-video' : 'aspect-square'
@@ -226,6 +226,7 @@ export function PostCard({ post }: PostCardProps) {
                   alt={`Post image ${index + 1}`}
                   fill
                   className="object-cover"
+                  priority={false}
                 />
               </div>
             ))}
