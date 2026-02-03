@@ -19,7 +19,7 @@ export default async function PostPage({
   const { postId } = await params
   
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
 
     // Get current user from auth
     const { data: { user } } = await supabase.auth.getUser()
