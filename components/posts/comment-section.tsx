@@ -1,0 +1,254 @@
+'use client'
+
+import { useState, useEffect } from 'react'
+import { createClient } from '@/lib/supabase/client'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader } from '@/components/ui/card'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Textarea } from '@/components/ui/textarea'
+import { formatDistanceToNow } from 'date-fns'
+import Link from 'next/link'
+import { Heart, MessageCircle } from 'lucide-react'
+
+interface Comment {
+  id: string
+  content: string
+  created_at: string
+  user_id: string
+  likes_count: number
+  profiles: {
+    username: string
+    full_name: string
+    avatar_url: string | null
+  } | null
+  comment_likes?: { id: string }[]
+}
+
+export function CommentSection({
+  postId,
+  currentUserId,
+}: {
+  postId: string
+  currentUserId: string
+}) {
+  const [comments, setComments] = useState<Comment[]>([])
+  const [newComment, setNewComment] = useState('')
+  const [isLoading, setIsLoading] = useState(false)
+  const [likedComments, setLikedComments] = useState<Set<string>>(new Set())
+  const supabase = createClient()
+
+  useEffect(() => {
+    loadComments()
+  }, [postId])
+
+  const loadComments = async () => {
+    try {
+      const { data } = await supabase
+        .from('post_comments')
+        .select(`
+          *,
+          profiles:user_id(username, full_name, avatar_url)
+        `)
+        .eq('post_id', postId)
+        .order('created_at', { ascending: false })
+
+      if (data) {
+        // Get likes for each comment
+        const commentsWithLikes = await Promise.all(
+          data.map(async (comment) => {
+            const { count } = await supabase
+              .from('comment_likes')
+              .select('*', { count: 'exact', head: true })
+              .eq('comment_id', comment.id)
+
+            return {
+              ...comment,
+              likes_count: count || 0,
+            }
+          })
+        )
+
+        setComments(commentsWithLikes as Comment[])
+        
+        // Check which comments current user has liked
+        const likedCommentIds = new Set<string>()
+        for (const comment of commentsWithLikes) {
+          const { data: userLike } = await supabase
+            .from('comment_likes')
+            .select('id')
+            .eq('comment_id', comment.id)
+            .eq('user_id', currentUserId)
+            .maybeSingle()
+          
+          if (userLike) {
+            likedCommentIds.add(comment.id)
+          }
+        }
+        setLikedComments(likedCommentIds)
+      }
+    } catch (error) {
+      console.log('[v0] Error loading comments:', error)
+    }
+  }
+
+  const handleAddComment = async () => {
+    if (!newComment.trim() || isLoading) return
+
+    setIsLoading(true)
+    try {
+      const { data, error } = await supabase
+        .from('post_comments')
+        .insert({
+          post_id: postId,
+          user_id: currentUserId,
+          content: newComment,
+        })
+        .select(`
+          *,
+          profiles:user_id(username, full_name, avatar_url)
+        `)
+
+      if (!error && data) {
+        setComments([data[0] as Comment, ...comments])
+        setNewComment('')
+      }
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
+  const handleLikeComment = async (commentId: string) => {
+    if (likedComments.has(commentId)) {
+      await supabase
+        .from('comment_likes')
+        .delete()
+        .eq('comment_id', commentId)
+        .eq('user_id', currentUserId)
+      
+      likedComments.delete(commentId)
+      setLikedComments(new Set(likedComments))
+    } else {
+      await supabase
+        .from('comment_likes')
+        .insert({
+          comment_id: commentId,
+          user_id: currentUserId,
+        })
+      
+      likedComments.add(commentId)
+      setLikedComments(new Set(likedComments))
+    }
+
+    // Reload to get updated counts
+    await loadComments()
+  }
+
+  return (
+    <div className="space-y-4 p-4 lg:p-0 lg:mt-4">
+      {/* Comment Input */}
+      <Card className="border-0 rounded-none lg:rounded-lg lg:border">
+        <CardContent className="pt-4">
+          <div className="flex gap-3">
+            <Avatar className="h-10 w-10 flex-shrink-0">
+              <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                ME
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1 space-y-2">
+              <Textarea
+                placeholder="Add a comment..."
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                className="resize-none min-h-[80px]"
+              />
+              <div className="flex justify-end">
+                <Button
+                  onClick={handleAddComment}
+                  disabled={!newComment.trim() || isLoading}
+                  size="sm"
+                >
+                  {isLoading ? 'Posting...' : 'Post'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Comments List */}
+      <div className="space-y-2">
+        {comments.length === 0 ? (
+          <div className="text-center py-8 text-muted-foreground">
+            No comments yet. Be the first to comment!
+          </div>
+        ) : (
+          comments.map((comment) => (
+            <Card key={comment.id} className="border-0 rounded-none lg:rounded-lg lg:border">
+              <CardContent className="pt-4">
+                <div className="flex gap-3">
+                  <Link href={`/profile/${comment.profiles?.username}`}>
+                    <Avatar className="h-9 w-9 cursor-pointer hover:opacity-80">
+                      <AvatarImage
+                        src={comment.profiles?.avatar_url || undefined}
+                        alt={comment.profiles?.full_name}
+                      />
+                      <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                        {(comment.profiles?.full_name || 'U')
+                          .split(' ')
+                          .map(n => n[0])
+                          .join('')
+                          .slice(0, 2)
+                          .toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Link>
+
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Link
+                        href={`/profile/${comment.profiles?.username}`}
+                        className="hover:underline"
+                      >
+                        <p className="font-semibold text-sm">
+                          {comment.profiles?.full_name}
+                        </p>
+                      </Link>
+                      <p className="text-xs text-muted-foreground">
+                        @{comment.profiles?.username}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDistanceToNow(new Date(comment.created_at), {
+                          addSuffix: true,
+                        })}
+                      </p>
+                    </div>
+
+                    <p className="text-sm leading-relaxed mb-2 whitespace-pre-wrap break-words">
+                      {comment.content}
+                    </p>
+
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1 text-xs text-muted-foreground hover:text-primary"
+                      onClick={() => handleLikeComment(comment.id)}
+                    >
+                      <Heart
+                        className={`h-4 w-4 ${
+                          likedComments.has(comment.id)
+                            ? 'fill-primary text-primary'
+                            : ''
+                        }`}
+                      />
+                      {comment.likes_count || 0}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))
+        )}
+      </div>
+    </div>
+  )
+}
