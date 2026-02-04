@@ -44,7 +44,7 @@ export function CommentSection({
   const loadComments = async () => {
     try {
       const { data } = await supabase
-        .from('post_comments')
+        .from('comments')
         .select(`
           *,
           profiles:user_id(username, full_name, avatar_url)
@@ -97,7 +97,7 @@ export function CommentSection({
     setIsLoading(true)
     try {
       const { data, error } = await supabase
-        .from('post_comments')
+        .from('comments')
         .insert({
           post_id: postId,
           user_id: currentUserId,

@@ -56,7 +56,7 @@ export function PostCard({ post }: PostCardProps) {
         .select('id')
         .eq('post_id', post.id)
         .eq('user_id', user.id)
-        .single()
+        .maybeSingle()
 
       setIsLiked(!!data)
     }
@@ -147,8 +147,8 @@ export function PostCard({ post }: PostCardProps) {
               
               {/* Post Menu */}
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full pointer-events-auto">
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -202,11 +202,11 @@ export function PostCard({ post }: PostCardProps) {
       </CardHeader>
       <CardContent className="space-y-3 pb-0">
         {post.content && post.content !== '📷' && (
-          <p className="text-pretty leading-relaxed text-foreground">{post.content}</p>
+          <p className="text-pretty leading-relaxed text-foreground line-clamp-3">{post.content}</p>
         )}
 
         {hasMedia && (
-          <div className={`grid gap-2 overflow-hidden rounded-xl max-h-96 ${
+          <div className={`grid gap-2 overflow-hidden rounded-xl w-full max-w-full ${
             mediaUrls.length === 1 ? 'grid-cols-1' :
             mediaUrls.length === 2 ? 'grid-cols-2' :
             mediaUrls.length === 3 ? 'grid-cols-2' :
@@ -215,7 +215,7 @@ export function PostCard({ post }: PostCardProps) {
             {mediaUrls.slice(0, 4).map((url, index) => (
               <div 
                 key={url} 
-                className={`relative overflow-hidden rounded-lg w-full ${
+                className={`relative overflow-hidden rounded-lg bg-muted ${
                   mediaUrls.length === 3 && index === 0 ? 'col-span-2' : ''
                 } ${
                   mediaUrls.length === 1 ? 'aspect-video' : 'aspect-square'
@@ -227,6 +227,7 @@ export function PostCard({ post }: PostCardProps) {
                   fill
                   className="object-cover"
                   priority={false}
+                  sizes="(max-width: 768px) 100vw, 500px"
                 />
               </div>
             ))}
