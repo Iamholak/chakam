@@ -56,7 +56,7 @@ export function PostCard({ post }: PostCardProps) {
         .select('id')
         .eq('post_id', post.id)
         .eq('user_id', user.id)
-        .single()
+        .maybeSingle()
 
       setIsLiked(!!data)
     }
@@ -124,7 +124,7 @@ export function PostCard({ post }: PostCardProps) {
 
   return (
     <Card 
-      className="cursor-pointer transition-shadow hover:shadow-md"
+      className="cursor-pointer transition-shadow hover:shadow-md w-full min-w-0"
       onClick={() => router.push(`/posts/${post.id}`)}
     >
       <CardHeader className="flex flex-row items-start gap-4 space-y-0 pb-3 pointer-events-none">
@@ -147,8 +147,8 @@ export function PostCard({ post }: PostCardProps) {
               
               {/* Post Menu */}
               <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full pointer-events-auto">
                     <MoreHorizontal className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -202,11 +202,11 @@ export function PostCard({ post }: PostCardProps) {
       </CardHeader>
       <CardContent className="space-y-3 pb-0">
         {post.content && post.content !== '📷' && (
-          <p className="text-pretty leading-relaxed text-foreground">{post.content}</p>
+          <p className="text-pretty leading-relaxed text-foreground line-clamp-3">{post.content}</p>
         )}
 
         {hasMedia && (
-          <div className={`grid gap-2 overflow-hidden rounded-xl ${
+          <div className={`grid gap-2 overflow-hidden rounded-xl w-full ${
             mediaUrls.length === 1 ? 'grid-cols-1' :
             mediaUrls.length === 2 ? 'grid-cols-2' :
             mediaUrls.length === 3 ? 'grid-cols-2' :
@@ -215,7 +215,7 @@ export function PostCard({ post }: PostCardProps) {
             {mediaUrls.slice(0, 4).map((url, index) => (
               <div 
                 key={url} 
-                className={`relative overflow-hidden rounded-lg ${
+                className={`relative overflow-hidden rounded-lg bg-muted ${
                   mediaUrls.length === 3 && index === 0 ? 'col-span-2' : ''
                 } ${
                   mediaUrls.length === 1 ? 'aspect-video' : 'aspect-square'
@@ -226,6 +226,8 @@ export function PostCard({ post }: PostCardProps) {
                   alt={`Post image ${index + 1}`}
                   fill
                   className="object-cover"
+                  priority={false}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 600px"
                 />
               </div>
             ))}
