@@ -45,12 +45,12 @@ export default async function Page() {
     <div className="min-h-svh bg-background pb-16 lg:pb-0">
       <DesktopHeader user={userProfile || undefined} />
 
-      <div className="container mx-auto px-4 py-6 lg:py-6">
-        <div className="grid gap-6 lg:grid-cols-[240px_1fr_340px]">
+      <div className="w-full px-4 py-6 lg:py-6">
+        <div className="mx-auto grid gap-6 max-w-7xl lg:grid-cols-[240px_1fr_340px]">
           <aside className="hidden lg:block">
             <Sidebar />
           </aside>
-          <main className="space-y-6">
+          <main className="space-y-6 min-w-0">
             <CreatePost />
             <HomeFeed />
           </main>

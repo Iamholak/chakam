@@ -124,7 +124,7 @@ export function PostCard({ post }: PostCardProps) {
 
   return (
     <Card 
-      className="cursor-pointer transition-shadow hover:shadow-md"
+      className="cursor-pointer transition-shadow hover:shadow-md w-full min-w-0"
       onClick={() => router.push(`/posts/${post.id}`)}
     >
       <CardHeader className="flex flex-row items-start gap-4 space-y-0 pb-3 pointer-events-none">
@@ -206,7 +206,7 @@ export function PostCard({ post }: PostCardProps) {
         )}
 
         {hasMedia && (
-          <div className={`grid gap-2 overflow-hidden rounded-xl w-full max-w-full ${
+          <div className={`grid gap-2 overflow-hidden rounded-xl w-full ${
             mediaUrls.length === 1 ? 'grid-cols-1' :
             mediaUrls.length === 2 ? 'grid-cols-2' :
             mediaUrls.length === 3 ? 'grid-cols-2' :
@@ -227,7 +227,7 @@ export function PostCard({ post }: PostCardProps) {
                   fill
                   className="object-cover"
                   priority={false}
-                  sizes="(max-width: 768px) 100vw, 500px"
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 600px"
                 />
               </div>
             ))}
