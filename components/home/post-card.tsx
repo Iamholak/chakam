@@ -44,6 +44,34 @@ export function PostCard({ post }: PostCardProps) {
   const router = useRouter()
   const supabase = createClient()
 
+  // Set up real-time subscription for comment updates
+  useEffect(() => {
+    const channel = supabase
+      .channel(`post-comments-${post.id}`)
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'comments',
+          filter: `post_id=eq.${post.id}`,
+        },
+        async () => {
+          // Refetch comment count
+          const { count } = await supabase
+            .from('comments')
+            .select('*', { count: 'exact', head: true })
+            .eq('post_id', post.id)
+          setCommentsCount(count || 0)
+        }
+      )
+      .subscribe()
+
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [post.id, supabase])
+
   useEffect(() => {
     async function checkLikeStatus() {
       const { data: { user } } = await supabase.auth.getUser()
@@ -228,6 +256,7 @@ export function PostCard({ post }: PostCardProps) {
                   className="object-cover"
                   priority={false}
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 90vw, 600px"
+                  onLoadingComplete={() => {}}
                 />
               </div>
             ))}

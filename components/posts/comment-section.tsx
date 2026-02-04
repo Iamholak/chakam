@@ -98,12 +98,17 @@ export function CommentSection({
 
     setIsLoading(true)
     try {
+      const commentContent = replyingTo 
+        ? `@${comments.find(c => c.id === replyingTo)?.profiles?.username} ${newComment}`
+        : newComment
+
       const { data, error } = await supabase
         .from('comments')
         .insert({
           post_id: postId,
           user_id: currentUserId,
-          content: newComment,
+          content: commentContent,
+          parent_id: replyingTo || null,
         })
         .select(`
           *,
@@ -161,144 +166,156 @@ export function CommentSection({
   }
 
   return (
-    <div className="space-y-4 p-4 lg:p-0 lg:mt-4">
-      {/* Comment Input */}
-      <Card className="border-0 rounded-none lg:rounded-lg lg:border">
-        <CardContent className="pt-4">
+    <Card className="border-0 rounded-none lg:rounded-lg lg:m-4 lg:border">
+      <CardHeader>
+        <h3 className="text-lg font-semibold text-foreground">Comments</h3>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Comment Input */}
+        <div className="space-y-2">
+          {replyingTo && (
+            <div className="flex items-center gap-2 px-3 py-2 bg-muted rounded-lg mb-2">
+              <span className="text-sm text-muted-foreground">
+                Replying to <span className="font-semibold text-foreground">@{comments.find(c => c.id === replyingTo)?.profiles?.username}</span>
+              </span>
+              <button 
+                onClick={() => setReplyingTo(null)}
+                className="ml-auto text-xs text-muted-foreground hover:text-foreground"
+              >
+                Cancel
+              </button>
+            </div>
+          )}
           <div className="flex gap-3">
-            <Avatar className="h-10 w-10 flex-shrink-0">
+            <Avatar className="h-10 w-10">
               <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                ME
+                U
               </AvatarFallback>
             </Avatar>
-            <div className="flex-1 space-y-2">
+            <div className="flex-1">
               <Textarea
-                placeholder="Add a comment..."
+                placeholder={replyingTo ? `Reply to comment...` : `Add a comment...`}
                 value={newComment}
                 onChange={(e) => setNewComment(e.target.value)}
-                className="resize-none min-h-[80px]"
+                className="min-h-20 resize-none"
               />
-              <div className="flex justify-end">
-                <Button
+              <div className="flex justify-end gap-2 mt-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => {
+                    setNewComment('')
+                    setReplyingTo(null)
+                  }}
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  size="sm"
                   onClick={handleAddComment}
                   disabled={!newComment.trim() || isLoading}
-                  size="sm"
                 >
                   {isLoading ? 'Posting...' : 'Post'}
                 </Button>
               </div>
             </div>
           </div>
-        </CardContent>
-      </Card>
+        </div>
 
-      {/* Comments List */}
-      <div className="space-y-2">
-        {comments.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            No comments yet. Be the first to comment!
-          </div>
-        ) : (
-          comments.map((comment) => (
-            <Card key={comment.id} className="border-0 rounded-none lg:rounded-lg lg:border">
-              <CardContent className="pt-4">
-                <div className="flex gap-3">
-                  <Link href={`/profile/${comment.profiles?.username}`}>
-                    <Avatar className="h-9 w-9 cursor-pointer hover:opacity-80">
-                      <AvatarImage
-                        src={comment.profiles?.avatar_url || undefined}
-                        alt={comment.profiles?.full_name}
-                      />
-                      <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                        {(comment.profiles?.full_name || 'U')
-                          .split(' ')
-                          .map(n => n[0])
-                          .join('')
-                          .slice(0, 2)
-                          .toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                  </Link>
-
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1 justify-between">
-                      <div className="flex items-center gap-2">
-                        <Link
-                          href={`/profile/${comment.profiles?.username}`}
-                          className="hover:underline"
-                        >
-                          <p className="font-semibold text-sm">
-                            {comment.profiles?.full_name}
-                          </p>
-                        </Link>
-                        <p className="text-xs text-muted-foreground">
-                          @{comment.profiles?.username}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {formatDistanceToNow(new Date(comment.created_at), {
-                            addSuffix: true,
-                          })}
-                        </p>
-                      </div>
-                      
-                      {/* Comment Menu - Only for comment owner */}
-                      {comment.user_id === currentUserId && (
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                            <Button variant="ghost" size="icon" className="h-6 w-6">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem
-                              onClick={() => handleDeleteComment(comment.id)}
-                              className="text-red-600"
-                            >
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      )}
-                    </div>
-
-                    <p className="text-sm leading-relaxed mb-2 whitespace-pre-wrap break-words">
-                      {comment.content}
-                    </p>
-
+        {/* Comments List */}
+        <div className="space-y-4 border-t border-border pt-4">
+          {comments.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">No comments yet. Be the first!</p>
+          ) : (
+            comments.map(comment => (
+              <div key={comment.id} className="flex gap-3">
+                <Link href={`/profile/${comment.profiles?.username}`}>
+                  <Avatar className="h-10 w-10 cursor-pointer hover:opacity-80 transition-opacity flex-shrink-0">
+                    <AvatarImage src={comment.profiles?.avatar_url || undefined} alt={comment.profiles?.full_name} />
+                    <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                      {(comment.profiles?.full_name || 'U').charAt(0).toUpperCase()}
+                    </AvatarFallback>
+                  </Avatar>
+                </Link>
+                
+                <div className="flex-1">
+                  <div className="flex items-center gap-2 mb-1 justify-between">
                     <div className="flex items-center gap-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="gap-1 text-xs text-muted-foreground hover:text-primary"
-                        onClick={() => handleLikeComment(comment.id)}
+                      <Link
+                        href={`/profile/${comment.profiles?.username}`}
+                        className="hover:underline"
                       >
-                        <Heart
-                          className={`h-4 w-4 ${
-                            likedComments.has(comment.id)
-                              ? 'fill-primary text-primary'
-                              : ''
-                          }`}
-                        />
-                        {comment.likes_count || 0}
-                      </Button>
-                      
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className="gap-1 text-xs text-muted-foreground hover:text-primary"
-                        onClick={() => setReplyingTo(comment.id)}
-                      >
-                        <MessageCircle className="h-4 w-4" />
-                        Reply
-                      </Button>
+                        <p className="font-semibold text-sm">
+                          {comment.profiles?.full_name}
+                        </p>
+                      </Link>
+                      <p className="text-xs text-muted-foreground">
+                        @{comment.profiles?.username}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDistanceToNow(new Date(comment.created_at), {
+                          addSuffix: true,
+                        })}
+                      </p>
                     </div>
+                    
+                    {/* Comment Menu - Only for comment owner */}
+                    {comment.user_id === currentUserId && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                          <Button variant="ghost" size="icon" className="h-6 w-6">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem
+                            onClick={() => handleDeleteComment(comment.id)}
+                            className="text-red-600"
+                          >
+                            Delete
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
+                  </div>
+
+                  <p className="text-sm leading-relaxed mb-2 whitespace-pre-wrap break-words">
+                    {comment.content}
+                  </p>
+
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1 text-xs text-muted-foreground hover:text-primary"
+                      onClick={() => handleLikeComment(comment.id)}
+                    >
+                      <Heart
+                        className={`h-4 w-4 ${
+                          likedComments.has(comment.id)
+                            ? 'fill-primary text-primary'
+                            : ''
+                        }`}
+                      />
+                      {comment.likes_count || 0}
+                    </Button>
+                    
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="gap-1 text-xs text-muted-foreground hover:text-primary"
+                      onClick={() => setReplyingTo(comment.id)}
+                    >
+                      <MessageCircle className="h-4 w-4" />
+                      Reply
+                    </Button>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          ))
-        )}
-      </div>
-    </div>
+              </div>
+            ))
+          )}
+        </div>
+      </CardContent>
+    </Card>
   )
 }

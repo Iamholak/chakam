@@ -41,6 +41,7 @@ const trendingTopics = [
 
 export function TrendingSidebar() {
   const [suggestedUsers, setSuggestedUsers] = useState<Profile[]>([])
+  const [expandedUser, setExpandedUser] = useState<string | null>(null)
   const supabase = createClient()
 
   useEffect(() => {
@@ -52,7 +53,7 @@ export function TrendingSidebar() {
         .from('profiles')
         .select('id, username, full_name, avatar_url, bio')
         .neq('id', user.id)
-        .limit(3)
+        .limit(5)
 
       if (data) {
         setSuggestedUsers(data as Profile[])
@@ -64,88 +65,96 @@ export function TrendingSidebar() {
 
   return (
     <div className="space-y-4">
-      {/* Trending Topics - LinkedIn Style Professional Card */}
-      <Card className="overflow-hidden border-0 shadow-sm hover:shadow-md transition-shadow">
-        {/* Header Background */}
-        <div className="h-24 bg-gradient-to-r from-blue-200 via-cyan-100 to-blue-100" />
+      {/* Professional Profile Cards - Trending Section Redesign */}
+      <div className="space-y-2">
+        <h2 className="px-4 text-lg font-bold text-foreground flex items-center gap-2">
+          <Trending className="h-5 w-5 text-primary" />
+          Who to Follow
+        </h2>
         
-        <CardContent className="px-0 pt-0 pb-4">
-          {/* Title with Icon */}
-          <div className="px-6 pt-4 pb-3 flex items-center gap-2">
-            <Trending className="h-5 w-5 text-primary" />
-            <h2 className="text-lg font-bold text-foreground">Trending Topics</h2>
-          </div>
+        {suggestedUsers.length === 0 ? (
+          <Card className="p-4">
+            <p className="text-sm text-muted-foreground">No suggestions available</p>
+          </Card>
+        ) : (
+          suggestedUsers.map((user) => {
+            const initials = (user.full_name || 'U')
+              .split(' ')
+              .map(n => n[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase()
+            const isExpanded = expandedUser === user.id
 
-          {/* Topics List */}
-          <div className="space-y-0">
-            {trendingTopics.map((item, idx) => (
-              <button
-                key={idx}
-                className="group w-full text-left transition-colors hover:bg-primary/5 px-6 py-4 border-t border-border/40 first:border-t-0"
-              >
-                <p className="font-bold text-base text-foreground group-hover:text-primary transition-colors">
-                  {item.topic}
-                </p>
-                <p className="text-sm text-muted-foreground mt-1">{item.posts}</p>
-              </button>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Who to Follow Card */}
-      <Card className="overflow-hidden border-0 shadow-sm hover:shadow-md transition-shadow">
-        <div className="h-24 bg-gradient-to-r from-accent/30 via-primary/20 to-accent/30" />
-        
-        <CardContent className="px-0 pt-0 pb-4">
-          <div className="px-6 pt-4 pb-4">
-            <h2 className="text-lg font-bold text-foreground mb-4">Who to Follow</h2>
-            
-            {suggestedUsers.length === 0 ? (
-              <p className="text-sm text-muted-foreground">No suggestions available</p>
-            ) : (
-              <div className="space-y-3">
-                {suggestedUsers.map((user) => {
-                  const initials = (user.full_name || 'U')
-                    .split(' ')
-                    .map(n => n[0])
-                    .join('')
-                    .slice(0, 2)
-                    .toUpperCase()
-
-                  return (
-                    <div key={user.id} className="flex items-center justify-between">
-                      <Link 
-                        href={`/profile/${user.username}`}
-                        className="flex items-center gap-3 flex-1 hover:opacity-80 transition-opacity"
-                      >
-                        <Avatar className="h-10 w-10 flex-shrink-0">
-                          <AvatarImage src={user.avatar_url || undefined} alt={user.full_name} />
-                          <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
-                            {initials}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-sm truncate">{user.full_name}</p>
-                          <p className="text-xs text-muted-foreground truncate">@{user.username}</p>
-                          {user.bio && <p className="text-xs text-muted-foreground truncate line-clamp-1">{user.bio}</p>}
-                        </div>
-                      </Link>
+            return (
+              <Card key={user.id} className="overflow-hidden border-0 shadow-sm hover:shadow-md transition-shadow">
+                {/* Header Background */}
+                <div className="h-20 bg-gradient-to-r from-blue-200 via-cyan-100 to-blue-100" />
+                
+                <CardContent className="px-4 pt-0 pb-4">
+                  {/* Profile Avatar */}
+                  <div className="flex items-start justify-between -mt-10 mb-3">
+                    <Avatar className="h-16 w-16 border-4 border-background flex-shrink-0">
+                      <AvatarImage src={user.avatar_url || undefined} alt={user.full_name} />
+                      <AvatarFallback className="bg-primary/10 text-xs font-semibold text-primary">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                    
+                    {isExpanded && (
                       <Button 
+                        variant="ghost" 
                         size="sm"
-                        variant="outline"
-                        className="text-xs font-bold px-3 py-1.5 rounded-full flex-shrink-0 bg-transparent"
+                        onClick={() => setExpandedUser(null)}
+                        className="text-xs font-bold px-3 py-1.5 rounded-full"
                       >
-                        Follow
+                        Close
                       </Button>
-                    </div>
-                  )
-                })}
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
+                    )}
+                  </div>
+
+                  {/* User Info */}
+                  <Link 
+                    href={`/profile/${user.username}`}
+                    className="block hover:opacity-80 transition-opacity mb-2"
+                  >
+                    <h3 className="font-bold text-sm text-foreground line-clamp-1">{user.full_name}</h3>
+                    <p className="text-xs text-muted-foreground">@{user.username}</p>
+                  </Link>
+
+                  {/* Bio - Show on expand */}
+                  {isExpanded && user.bio && (
+                    <p className="text-xs text-foreground my-2 line-clamp-2">{user.bio}</p>
+                  )}
+
+                  {/* Action Buttons */}
+                  <div className="flex gap-2 mt-3">
+                    <Button 
+                      size="sm"
+                      variant="outline"
+                      className="flex-1 text-xs font-bold rounded-full bg-transparent"
+                    >
+                      Follow
+                    </Button>
+                    {!isExpanded && (
+                      <Button 
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setExpandedUser(user.id)}
+                        className="text-xs font-bold px-3 py-1.5 rounded-full"
+                      >
+                        More
+                      </Button>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })
+        )}
+      </div>
+
+
     </div>
   )
 }
