@@ -331,10 +331,16 @@ export default function ProfilePage() {
 }
 
 function PostCard({ post }: { post: Post }) {
+  const router = useRouter()
+  const [showMenu, setShowMenu] = useState(false)
+
   return (
-    <div className="p-4 hover:bg-muted/50 transition-colors">
+    <div 
+      className="p-4 hover:bg-muted/50 transition-colors cursor-pointer border-b border-border last:border-b-0"
+      onClick={() => router.push(`/posts/${post.id}`)}
+    >
       <div className="flex gap-3">
-        <Link href={`/profile/${post.profiles.username}`}>
+        <Link href={`/profile/${post.profiles.username}`} onClick={(e) => e.stopPropagation()}>
           <Avatar className="h-10 w-10">
             <AvatarImage src={post.profiles.avatar_url || undefined} />
             <AvatarFallback className="bg-primary text-primary-foreground">
@@ -344,33 +350,68 @@ function PostCard({ post }: { post: Post }) {
         </Link>
         
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <Link href={`/profile/${post.profiles.username}`} className="font-semibold text-foreground hover:underline">
-              {post.profiles.full_name || post.profiles.username}
-            </Link>
-            {post.profiles.verified && (
-              <svg className="h-4 w-4 text-primary flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            )}
-            <span className="text-sm text-muted-foreground truncate">@{post.profiles.username}</span>
-            <span className="text-sm text-muted-foreground">·</span>
-            <span className="text-sm text-muted-foreground whitespace-nowrap">
-              {new Date(post.created_at).toLocaleDateString()}
-            </span>
+          <div className="flex items-center gap-2 justify-between">
+            <div className="flex items-center gap-2 flex-1 min-w-0">
+              <Link href={`/profile/${post.profiles.username}`} onClick={(e) => e.stopPropagation()} className="font-semibold text-foreground hover:underline truncate">
+                {post.profiles.full_name || post.profiles.username}
+              </Link>
+              {post.profiles.verified && (
+                <svg className="h-4 w-4 text-primary flex-shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              )}
+              <span className="text-sm text-muted-foreground truncate">@{post.profiles.username}</span>
+              <span className="text-sm text-muted-foreground">·</span>
+              <span className="text-sm text-muted-foreground whitespace-nowrap">
+                {new Date(post.created_at).toLocaleDateString()}
+              </span>
+            </div>
+            
+            {/* 3-Dot Menu */}
+            <div className="relative" onClick={(e) => e.stopPropagation()}>
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                className="h-6 w-6"
+                onClick={() => setShowMenu(!showMenu)}
+              >
+                <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
+                </svg>
+              </Button>
+              {showMenu && (
+                <div className="absolute right-0 mt-2 w-48 rounded-lg bg-card border border-border shadow-lg z-10">
+                  <button className="w-full text-left px-4 py-2 hover:bg-muted text-sm text-foreground">Share</button>
+                  <button className="w-full text-left px-4 py-2 hover:bg-muted text-sm text-foreground border-t border-border">Save</button>
+                </div>
+              )}
+            </div>
           </div>
           
-          <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground">{post.content}</p>
+          <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground line-clamp-3">{post.content}</p>
           
           {post.media_urls && post.media_urls.length > 0 && (
-            <div className={`mt-3 grid gap-2 ${post.media_urls.length === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}>
-              {post.media_urls.map((url, idx) => (
-                <img key={idx} src={url || "/placeholder.svg"} alt="" className="w-full rounded-lg object-cover" />
+            <div className={`mt-3 grid gap-2 ${
+              post.media_urls.length === 1 ? 'grid-cols-1' :
+              post.media_urls.length === 2 ? 'grid-cols-2' :
+              post.media_urls.length === 3 ? 'grid-cols-2' :
+              'grid-cols-2'
+            }`} onClick={(e) => e.stopPropagation()}>
+              {post.media_urls.slice(0, 4).map((url, idx) => (
+                <div 
+                  key={idx} 
+                  className={`relative aspect-square overflow-hidden rounded-lg bg-muted cursor-pointer hover:opacity-80 transition-opacity ${
+                    post.media_urls.length === 3 && idx === 0 ? 'col-span-2' : ''
+                  }`}
+                  onClick={() => router.push(`/posts/${post.id}`)}
+                >
+                  <img src={url || "/placeholder.svg"} alt="" className="w-full h-full object-cover" />
+                </div>
               ))}
             </div>
           )}
           
-          <div className="mt-3 flex items-center gap-6 text-sm text-muted-foreground">
+          <div className="mt-3 flex items-center gap-6 text-sm text-muted-foreground" onClick={(e) => e.stopPropagation()}>
             <button className="flex items-center gap-1 hover:text-primary transition-colors">
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />

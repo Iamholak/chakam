@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/home/sidebar'
 import { TrendingSidebar } from '@/components/home/trending-sidebar'
 import { DesktopHeader } from '@/components/layout/desktop-header'
 import { MobileNav } from '@/components/layout/mobile-nav'
+import { MobileProfileSidebar } from '@/components/layout/mobile-profile-sidebar'
 
 export default async function Page() {
   const supabase = await createClient()
@@ -45,7 +46,7 @@ export default async function Page() {
     <div className="min-h-svh bg-background pb-16 lg:pb-0">
       <DesktopHeader user={userProfile || undefined} />
 
-      <div className="w-full px-4 py-6 lg:py-6">
+      <div className="w-full px-4 py-6 lg:py-6 pt-20 lg:pt-6">
         <div className="mx-auto grid gap-6 max-w-7xl lg:grid-cols-[240px_1fr_340px]">
           <aside className="hidden lg:block sticky top-20 h-fit">
             <Sidebar />
@@ -61,6 +62,7 @@ export default async function Page() {
       </div>
 
       <MobileNav />
+      <MobileProfileSidebar />
     </div>
   )
 }

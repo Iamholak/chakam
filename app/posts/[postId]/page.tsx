@@ -12,6 +12,7 @@ import { formatDistanceToNow } from 'date-fns'
 import { CommentSection } from '@/components/posts/comment-section'
 import { PostImageGallery } from '@/components/posts/post-image-gallery'
 import { PostMenu } from '@/components/posts/post-menu'
+import { LikeButton } from '@/components/posts/like-button'
 
 export default async function PostPage({
   params,
@@ -140,12 +141,10 @@ export default async function PostPage({
               </>
             )}
 
-            {/* Engagement Stats */}
-            <div className="flex gap-4 py-4 border-t border-b border-border text-sm text-muted-foreground">
-              <div className="hover:text-primary cursor-pointer transition-colors">
-                <span className="font-bold text-foreground">{likesCount}</span> Likes
-              </div>
-              <div className="hover:text-primary cursor-pointer transition-colors">
+            {/* Engagement Stats and Like Button */}
+            <div className="flex items-center gap-6 py-4 border-t border-b border-border">
+              <LikeButton postId={postId} initialLikesCount={likesCount} />
+              <div className="text-sm text-muted-foreground hover:text-primary cursor-pointer transition-colors">
                 <span className="font-bold text-foreground">{commentsCount}</span> Comments
               </div>
             </div>
