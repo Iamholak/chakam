@@ -49,22 +49,37 @@ export function MobileProfileSidebar() {
 
   return (
     <>
-      {/* Floating Profile Button - Bottom Right */}
-      <div className="fixed bottom-6 right-6 z-40 lg:hidden">
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="rounded-full shadow-lg hover:shadow-xl transition-shadow"
-        >
-          <Avatar className="h-14 w-14 border-2 border-primary cursor-pointer hover:opacity-90">
-            <AvatarImage src={profile.avatar_url || undefined} alt={profile.full_name} />
-            <AvatarFallback className="bg-primary text-primary-foreground font-bold">
-              {initials}
-            </AvatarFallback>
-          </Avatar>
-        </button>
+      {/* Top Sticky Header - Mobile Only */}
+      <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-card border-b border-border">
+        <div className="h-16 flex items-center justify-between px-4">
+          {/* Left: Logo/Home Text */}
+          <Link href="/home" className="flex items-center gap-2" onClick={() => setIsOpen(false)}>
+            <div className="flex items-center gap-2">
+              <Avatar className="h-8 w-8">
+                <AvatarFallback className="bg-primary text-primary-foreground font-bold text-xs">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-lg font-bold text-foreground">Home</span>
+            </div>
+          </Link>
+
+          {/* Right: Profile Avatar Button to open sidebar */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="rounded-full hover:opacity-80 transition-opacity"
+          >
+            <Avatar className="h-10 w-10 border border-border cursor-pointer">
+              <AvatarImage src={profile.avatar_url || undefined} alt={profile.full_name} />
+              <AvatarFallback className="bg-primary text-primary-foreground font-bold text-xs">
+                {initials}
+              </AvatarFallback>
+            </Avatar>
+          </button>
+        </div>
       </div>
 
-      {/* Mobile Sidebar - Covers half screen */}
+      {/* Mobile Sidebar - Covers half screen from right */}
       {isOpen && (
         <>
           {/* Overlay */}
@@ -73,8 +88,8 @@ export function MobileProfileSidebar() {
             onClick={() => setIsOpen(false)}
           />
 
-          {/* Sidebar */}
-          <div className="fixed inset-y-0 right-0 z-50 w-1/2 bg-card border-l border-border shadow-xl animate-in slide-in-from-right">
+          {/* Sidebar - slides in from right, covers 50% of screen */}
+          <div className="fixed top-0 right-0 bottom-0 z-50 w-1/2 bg-card border-l border-border shadow-xl">
             {/* Header */}
             <div className="p-4 border-b border-border flex items-center justify-between">
               <h2 className="font-bold text-lg text-foreground">Menu</h2>

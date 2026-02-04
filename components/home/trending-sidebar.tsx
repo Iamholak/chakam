@@ -64,6 +64,66 @@ export function TrendingSidebar() {
 
   return (
     <div className="space-y-4">
+      {/* Professional Profile Cards - Featured Section */}
+      <div className="space-y-2">
+        {suggestedUsers.length === 0 ? (
+          <Card className="p-4">
+            <p className="text-sm text-muted-foreground">Loading suggestions...</p>
+          </Card>
+        ) : (
+          suggestedUsers.slice(0, 2).map((user) => {
+            const initials = (user.full_name || 'U')
+              .split(' ')
+              .map(n => n[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase()
+
+            return (
+              <Card key={user.id} className="overflow-hidden border-0 shadow-sm hover:shadow-md transition-shadow cursor-pointer" onClick={() => window.location.href = `/profile/${user.username}`}>
+                {/* Header Background */}
+                <div className="h-24 bg-gradient-to-r from-blue-200 via-cyan-100 to-blue-100" />
+                
+                <CardContent className="px-4 pt-0 pb-4">
+                  {/* Profile Avatar */}
+                  <div className="flex items-start justify-between -mt-12 mb-3">
+                    <Avatar className="h-20 w-20 border-4 border-background flex-shrink-0">
+                      <AvatarImage src={user.avatar_url || undefined} alt={user.full_name} />
+                      <AvatarFallback className="bg-primary/10 text-sm font-semibold text-primary">
+                        {initials}
+                      </AvatarFallback>
+                    </Avatar>
+                  </div>
+
+                  {/* User Info */}
+                  <Link 
+                    href={`/profile/${user.username}`}
+                    className="block hover:opacity-80 transition-opacity mb-2"
+                  >
+                    <h3 className="font-bold text-sm text-foreground line-clamp-1">{user.full_name}</h3>
+                    <p className="text-xs text-muted-foreground line-clamp-2">{user.bio}</p>
+                  </Link>
+
+                  {/* Action Button */}
+                  <div className="mt-3">
+                    <Button 
+                      size="sm"
+                      variant="outline"
+                      className="w-full text-xs font-bold rounded-full bg-transparent"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                      }}
+                    >
+                      Follow
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })
+        )}
+      </div>
+
       {/* Trending Topics Card */}
       <Card className="overflow-hidden border-0 shadow-sm hover:shadow-md transition-shadow">
         <CardContent className="px-0 pt-0 pb-4">

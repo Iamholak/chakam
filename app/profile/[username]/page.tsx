@@ -388,7 +388,7 @@ function PostCard({ post }: { post: Post }) {
             </div>
           </div>
           
-          <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground">{post.content}</p>
+          <p className="mt-2 whitespace-pre-wrap break-words text-sm text-foreground line-clamp-3">{post.content}</p>
           
           {post.media_urls && post.media_urls.length > 0 && (
             <div className={`mt-3 grid gap-2 ${
