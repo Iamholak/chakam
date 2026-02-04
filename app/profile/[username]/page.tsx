@@ -9,7 +9,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import Link from 'next/link'
 import { ChakamLogo } from '@/components/chakam-logo'
 import { useEffect, useState } from 'react'
-import 'use client'
 
 type Profile = {
   id: string

@@ -141,15 +141,20 @@ export function CommentSection({
 
   const handleLikeComment = async (commentId: string) => {
     if (likedComments.has(commentId)) {
+      // Unlike - use post_likes table for comments
       await supabase
         .from('comment_likes')
         .delete()
         .eq('comment_id', commentId)
         .eq('user_id', currentUserId)
       
-      likedComments.delete(commentId)
-      setLikedComments(new Set(likedComments))
+      setLikedComments(prev => {
+        const newSet = new Set(prev)
+        newSet.delete(commentId)
+        return newSet
+      })
     } else {
+      // Like - use post_likes table for comments
       await supabase
         .from('comment_likes')
         .insert({
@@ -157,12 +162,8 @@ export function CommentSection({
           user_id: currentUserId,
         })
       
-      likedComments.add(commentId)
-      setLikedComments(new Set(likedComments))
+      setLikedComments(prev => new Set(prev).add(commentId))
     }
-
-    // Reload to get updated counts
-    await loadComments()
   }
 
   return (

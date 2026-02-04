@@ -6,6 +6,7 @@ import { Sidebar } from '@/components/home/sidebar'
 import { TrendingSidebar } from '@/components/home/trending-sidebar'
 import { DesktopHeader } from '@/components/layout/desktop-header'
 import { MobileNav } from '@/components/layout/mobile-nav'
+import { MobileProfileSidebar } from '@/components/layout/mobile-profile-sidebar'
 
 export default async function Page() {
   const supabase = await createClient()
@@ -61,6 +62,7 @@ export default async function Page() {
       </div>
 
       <MobileNav />
+      <MobileProfileSidebar />
     </div>
   )
 }
