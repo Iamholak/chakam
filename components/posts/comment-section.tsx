@@ -8,7 +8,8 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Textarea } from '@/components/ui/textarea'
 import { formatDistanceToNow } from 'date-fns'
 import Link from 'next/link'
-import { Heart, MessageCircle } from 'lucide-react'
+import { Heart, MessageCircle, MoreHorizontal } from 'lucide-react'
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu'
 
 interface Comment {
   id: string
@@ -35,6 +36,7 @@ export function CommentSection({
   const [newComment, setNewComment] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [likedComments, setLikedComments] = useState<Set<string>>(new Set())
+  const [replyingTo, setReplyingTo] = useState<string | null>(null)
   const supabase = createClient()
 
   useEffect(() => {
@@ -109,11 +111,26 @@ export function CommentSection({
         `)
 
       if (!error && data) {
-        setComments([data[0] as Comment, ...comments])
+        setComments([{ ...data[0], likes_count: 0 } as Comment, ...comments])
         setNewComment('')
+        setReplyingTo(null)
       }
     } finally {
       setIsLoading(false)
+    }
+  }
+
+  const handleDeleteComment = async (commentId: string) => {
+    try {
+      await supabase
+        .from('comments')
+        .delete()
+        .eq('id', commentId)
+        .eq('user_id', currentUserId)
+
+      setComments(comments.filter(c => c.id !== commentId))
+    } catch (error) {
+      console.log('[v0] Error deleting comment:', error)
     }
   }
 
@@ -204,44 +221,77 @@ export function CommentSection({
                   </Link>
 
                   <div className="flex-1">
-                    <div className="flex items-center gap-2 mb-1">
-                      <Link
-                        href={`/profile/${comment.profiles?.username}`}
-                        className="hover:underline"
-                      >
-                        <p className="font-semibold text-sm">
-                          {comment.profiles?.full_name}
+                    <div className="flex items-center gap-2 mb-1 justify-between">
+                      <div className="flex items-center gap-2">
+                        <Link
+                          href={`/profile/${comment.profiles?.username}`}
+                          className="hover:underline"
+                        >
+                          <p className="font-semibold text-sm">
+                            {comment.profiles?.full_name}
+                          </p>
+                        </Link>
+                        <p className="text-xs text-muted-foreground">
+                          @{comment.profiles?.username}
                         </p>
-                      </Link>
-                      <p className="text-xs text-muted-foreground">
-                        @{comment.profiles?.username}
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        {formatDistanceToNow(new Date(comment.created_at), {
-                          addSuffix: true,
-                        })}
-                      </p>
+                        <p className="text-xs text-muted-foreground">
+                          {formatDistanceToNow(new Date(comment.created_at), {
+                            addSuffix: true,
+                          })}
+                        </p>
+                      </div>
+                      
+                      {/* Comment Menu - Only for comment owner */}
+                      {comment.user_id === currentUserId && (
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                            <Button variant="ghost" size="icon" className="h-6 w-6">
+                              <MoreHorizontal className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem
+                              onClick={() => handleDeleteComment(comment.id)}
+                              className="text-red-600"
+                            >
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      )}
                     </div>
 
                     <p className="text-sm leading-relaxed mb-2 whitespace-pre-wrap break-words">
                       {comment.content}
                     </p>
 
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="gap-1 text-xs text-muted-foreground hover:text-primary"
-                      onClick={() => handleLikeComment(comment.id)}
-                    >
-                      <Heart
-                        className={`h-4 w-4 ${
-                          likedComments.has(comment.id)
-                            ? 'fill-primary text-primary'
-                            : ''
-                        }`}
-                      />
-                      {comment.likes_count || 0}
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="gap-1 text-xs text-muted-foreground hover:text-primary"
+                        onClick={() => handleLikeComment(comment.id)}
+                      >
+                        <Heart
+                          className={`h-4 w-4 ${
+                            likedComments.has(comment.id)
+                              ? 'fill-primary text-primary'
+                              : ''
+                          }`}
+                        />
+                        {comment.likes_count || 0}
+                      </Button>
+                      
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="gap-1 text-xs text-muted-foreground hover:text-primary"
+                        onClick={() => setReplyingTo(comment.id)}
+                      >
+                        <MessageCircle className="h-4 w-4" />
+                        Reply
+                      </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>

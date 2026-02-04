@@ -47,14 +47,14 @@ export default async function Page() {
 
       <div className="w-full px-4 py-6 lg:py-6">
         <div className="mx-auto grid gap-6 max-w-7xl lg:grid-cols-[240px_1fr_340px]">
-          <aside className="hidden lg:block">
+          <aside className="hidden lg:block sticky top-20 h-fit">
             <Sidebar />
           </aside>
           <main className="space-y-6 min-w-0">
             <CreatePost />
             <HomeFeed />
           </main>
-          <aside className="hidden lg:block">
+          <aside className="hidden lg:block sticky top-20 h-fit">
             <TrendingSidebar />
           </aside>
         </div>

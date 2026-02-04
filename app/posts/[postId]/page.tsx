@@ -6,11 +6,12 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import Link from 'next/link'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, MoreHorizontal } from 'lucide-react'
 import Image from 'next/image'
 import { formatDistanceToNow } from 'date-fns'
 import { CommentSection } from '@/components/posts/comment-section'
 import { PostImageGallery } from '@/components/posts/post-image-gallery'
+import { PostMenu } from '@/components/posts/post-menu'
 
 export default async function PostPage({
   params,
@@ -99,6 +100,7 @@ export default async function PostPage({
                 {formatDistanceToNow(new Date(post.created_at), { addSuffix: true })}
               </p>
             </div>
+            {post.user_id === user.id && <PostMenu postId={postId} />}
           </CardHeader>
 
           <CardContent className="space-y-4">

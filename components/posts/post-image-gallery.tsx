@@ -46,14 +46,14 @@ export function PostImageGallery({ images, initialIndex }: PostImageGalleryProps
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90" onClick={handleClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 overflow-hidden" onClick={handleClose}>
       {/* Image Display */}
-      <div className="relative w-full h-full flex items-center justify-center p-4">
+      <div className="relative w-full h-full flex items-center justify-center p-4 overflow-hidden">
         <Image
           src={images[currentIndex] || "/placeholder.svg"}
           alt={`Gallery image ${currentIndex + 1}`}
           fill
-          className="object-contain"
+          className="object-contain max-h-[90vh]"
           priority
           onClick={(e) => e.stopPropagation()}
         />
